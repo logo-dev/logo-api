@@ -28,7 +28,8 @@ export interface LogoUrlOptions {
   /**
    * Base URL or path that serves logos. Default `https://img.logo.dev`. May be
    * absolute (`https://cdn.example.com/logos`) or a relative path (`/logos`).
-   * Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL.
+   * Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL. With a custom base, the URL
+   * carries a token only when you pass `token`.
    */
   baseUrl?: string;
   /**
@@ -153,11 +154,8 @@ export const logoDevUrl = (
   const params = new URLSearchParams();
   if (base === LOGO_DEV_IMG_BASE) {
     params.set("token", getLogoDevToken(token));
-  } else {
-    const customToken = token ?? envToken();
-    if (customToken) {
-      params.set("token", customToken);
-    }
+  } else if (token) {
+    params.set("token", token);
   }
   params.set("size", String(clampSize(size)));
   params.set("format", format);
@@ -198,7 +196,7 @@ export const logoDevSrcSet = (
  */
 export const withLogoParams = (
   logoUrl: string,
-  options: Omit<LogoUrlOptions, "token"> = {}
+  options: Omit<LogoUrlOptions, "token" | "baseUrl"> = {}
 ): string => {
   let url: URL;
   try {

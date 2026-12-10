@@ -141,7 +141,8 @@ describe("logoDevUrl baseUrl", () => {
     );
   });
 
-  it("omits the token on a custom base when none is set", () => {
+  it("omits the environment token on a custom base", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_TOKEN", "pk_from_env");
     const url = logoDevUrl("stripe.com", {
       baseUrl: "https://cdn.example.com",
     });
