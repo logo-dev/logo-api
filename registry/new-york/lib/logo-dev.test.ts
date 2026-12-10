@@ -94,6 +94,69 @@ describe("logoDevUrl", () => {
   });
 });
 
+describe("logoDevUrl baseUrl", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_TOKEN", "");
+  });
+
+  it("uses img.logo.dev and keeps the token by default", () => {
+    const url = logoDevUrl("stripe.com", { token: TOKEN });
+    expect(url.startsWith("https://img.logo.dev/stripe.com?")).toBe(true);
+    expect(paramsOf(url).get("token")).toBe(TOKEN);
+  });
+
+  it("builds on an absolute custom base", () => {
+    const url = logoDevUrl(
+      { ticker: "AAPL" },
+      { baseUrl: "https://cdn.example.com/logos" }
+    );
+    expect(
+      url.startsWith("https://cdn.example.com/logos/ticker/AAPL?size=64")
+    ).toBe(true);
+  });
+
+  it("builds on a relative path", () => {
+    expect(logoDevUrl("stripe.com", { baseUrl: "/logos" })).toBe(
+      "/logos/stripe.com?size=64&format=webp"
+    );
+  });
+
+  it("strips trailing slashes", () => {
+    expect(logoDevUrl("stripe.com", { baseUrl: "/logos//" })).toBe(
+      "/logos/stripe.com?size=64&format=webp"
+    );
+  });
+
+  it("defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_BASE_URL", "https://env.example.com/");
+    expect(logoDevUrl("stripe.com")).toBe(
+      "https://env.example.com/stripe.com?size=64&format=webp"
+    );
+  });
+
+  it("prefers an explicit baseUrl over the environment", () => {
+    vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_BASE_URL", "https://env.example.com");
+    expect(logoDevUrl("stripe.com", { baseUrl: "/logos" })).toBe(
+      "/logos/stripe.com?size=64&format=webp"
+    );
+  });
+
+  it("omits the token on a custom base when none is set", () => {
+    const url = logoDevUrl("stripe.com", {
+      baseUrl: "https://cdn.example.com",
+    });
+    expect(paramsOf(url).has("token")).toBe(false);
+  });
+
+  it("keeps the token on a custom base when one is given", () => {
+    const url = logoDevUrl("stripe.com", {
+      baseUrl: "https://cdn.example.com",
+      token: TOKEN,
+    });
+    expect(paramsOf(url).get("token")).toBe(TOKEN);
+  });
+});
+
 describe("getLogoDevToken", () => {
   it("prefers an explicit token over the environment", () => {
     vi.stubEnv("NEXT_PUBLIC_LOGO_DEV_TOKEN", "pk_from_env");

@@ -21,6 +21,7 @@ import {
 } from "@/registry/new-york/hooks/use-brand-search";
 import {
   type BrandSearchResult,
+  logoDevUrl,
   withLogoParams,
 } from "@/registry/new-york/lib/logo-dev";
 
@@ -46,6 +47,12 @@ const ChevronsUpDownIcon = (props: SVGProps<SVGSVGElement>) => (
 );
 
 interface BrandSearchProps {
+  /**
+   * Base URL or path that serves result logos, absolute
+   * (`https://cdn.example.com/logos`) or relative (`/logos`). When unset,
+   * results use the `logo_url` the Search API returns.
+   */
+  baseUrl?: string;
   className?: string;
   defaultValue?: BrandSearchResult | null;
   disabled?: boolean;
@@ -74,17 +81,25 @@ const errorMessage = (error: Error): string =>
   (error instanceof BrandSearchError && ERROR_MESSAGES[error.status]) ||
   DEFAULT_ERROR_MESSAGE;
 
-const resultLogoUrl = (brand: BrandSearchResult) =>
-  // logo_url already carries a token; just request a crisp, small render.
-  withLogoParams(brand.logo_url, {
-    format: "webp",
-    size: RESULT_LOGO_PX * 2,
-  });
+const resultLogoUrl = (brand: BrandSearchResult, baseUrl?: string) =>
+  baseUrl
+    ? logoDevUrl(brand.domain, {
+        baseUrl,
+        format: "webp",
+        size: RESULT_LOGO_PX * 2,
+      })
+    : // logo_url already carries a token; just request a crisp, small render.
+      withLogoParams(brand.logo_url, {
+        format: "webp",
+        size: RESULT_LOGO_PX * 2,
+      });
 
 const BrandSearchResultItem = ({
+  baseUrl,
   brand,
   onSelect,
 }: {
+  baseUrl?: string;
   brand: BrandSearchResult;
   onSelect: (brand: BrandSearchResult) => void;
 }) => {
@@ -98,7 +113,7 @@ const BrandSearchResultItem = ({
         className="rounded-sm"
         height={RESULT_LOGO_PX}
         loading="lazy"
-        src={resultLogoUrl(brand)}
+        src={resultLogoUrl(brand, baseUrl)}
         width={RESULT_LOGO_PX}
       />
       <span className="truncate">{brand.name}</span>
@@ -123,6 +138,7 @@ function BrandSearch({
   limit,
   disabled,
   className,
+  baseUrl,
 }: BrandSearchProps) {
   const [open, setOpen] = useState(false);
   const [internal, setInternal] = useState<BrandSearchResult | null>(
@@ -173,7 +189,7 @@ function BrandSearch({
                 alt=""
                 className="rounded-sm"
                 height={RESULT_LOGO_PX}
-                src={resultLogoUrl(selected)}
+                src={resultLogoUrl(selected, baseUrl)}
                 width={RESULT_LOGO_PX}
               />
               <span className="truncate">{selected.name}</span>
@@ -206,6 +222,7 @@ function BrandSearch({
               <CommandGroup>
                 {results.map((brand) => (
                   <BrandSearchResultItem
+                    baseUrl={baseUrl}
                     brand={brand}
                     key={brand.domain}
                     onSelect={handleSelect}

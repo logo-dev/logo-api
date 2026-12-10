@@ -19,7 +19,7 @@
       "envVars": {
         "NEXT_PUBLIC_LOGO_DEV_TOKEN": ""
       },
-      "docs": "Get a free publishable (pk_) key at https://www.logo.dev/dashboard and set NEXT_PUBLIC_LOGO_DEV_TOKEN in .env.local."
+      "docs": "Get a free publishable (pk_) key at https://www.logo.dev/dashboard and set NEXT_PUBLIC_LOGO_DEV_TOKEN in .env.local. To serve logos from your own host or path, set NEXT_PUBLIC_LOGO_DEV_BASE_URL (default https://img.logo.dev) or pass `baseUrl`."
     },
     {
       "name": "logo",
