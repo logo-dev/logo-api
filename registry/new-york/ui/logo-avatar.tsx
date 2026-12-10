@@ -17,6 +17,12 @@ type LogoAvatarProps = LogoSourceProps &
     greyscale?: boolean;
     /** Publishable (pk_) key. Defaults to NEXT_PUBLIC_LOGO_DEV_TOKEN. */
     token?: string;
+    /**
+     * Base URL or path that serves logos. Default `https://img.logo.dev`. May
+     * be absolute (`https://cdn.example.com/logos`) or a relative path
+     * (`/logos`). Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL.
+     */
+    baseUrl?: string;
   };
 
 /**
@@ -37,6 +43,7 @@ function LogoAvatar({
   theme,
   greyscale,
   token,
+  baseUrl,
   className,
   style,
   ...avatarProps
@@ -57,6 +64,7 @@ function LogoAvatar({
     >
       <Logo
         {...sourceProps}
+        baseUrl={baseUrl}
         className="size-full rounded-[inherit] object-contain"
         fallback="initials"
         greyscale={greyscale}

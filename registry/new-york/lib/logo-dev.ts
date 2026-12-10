@@ -9,6 +9,7 @@ const LOGO_DEV_IMG_BASE = "https://img.logo.dev";
 const MIN_SIZE = 1;
 const MAX_SIZE = 800;
 const DEFAULT_SIZE = 64;
+const TRAILING_SLASHES = /\/+$/;
 
 /**
  * One of the five Logo.dev lookup types. A plain string is treated as a
@@ -24,6 +25,13 @@ export type LogoSource =
 export type LogoKind = "domain" | "name" | "ticker" | "crypto" | "isin";
 
 export interface LogoUrlOptions {
+  /**
+   * Base URL or path that serves logos. Default `https://img.logo.dev`. May be
+   * absolute (`https://cdn.example.com/logos`) or a relative path (`/logos`).
+   * Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL. With a custom base, the URL
+   * carries a token only when you pass `token`.
+   */
+  baseUrl?: string;
   /**
    * What the API returns when no logo exists: `monogram` (default) serves a
    * generated letter tile with HTTP 200; `404` returns an HTTP 404 so an
@@ -67,6 +75,14 @@ const envToken = (): string | undefined =>
     ? // Non-Node bundlers don't define `process`; pass `token` instead.
       undefined
     : process.env.NEXT_PUBLIC_LOGO_DEV_TOKEN;
+
+const envBaseUrl = (): string | undefined =>
+  typeof process === "undefined"
+    ? undefined
+    : process.env.NEXT_PUBLIC_LOGO_DEV_BASE_URL;
+
+const resolveBaseUrl = (baseUrl?: string): string =>
+  (baseUrl || envBaseUrl() || LOGO_DEV_IMG_BASE).replace(TRAILING_SLASHES, "");
 
 /**
  * Resolve the publishable API token: explicit argument first, then the
@@ -117,7 +133,7 @@ const clampSize = (size: number): number => {
   return Math.min(MAX_SIZE, Math.max(MIN_SIZE, Math.round(size)));
 };
 
-/** Build an img.logo.dev URL for any lookup type. */
+/** Build a logo URL for any lookup type. */
 export const logoDevUrl = (
   source: LogoSource | string,
   options: LogoUrlOptions = {}
@@ -131,10 +147,16 @@ export const logoDevUrl = (
     retina,
     fallback,
     token,
+    baseUrl,
   } = options;
+  const base = resolveBaseUrl(baseUrl);
 
   const params = new URLSearchParams();
-  params.set("token", getLogoDevToken(token));
+  if (base === LOGO_DEV_IMG_BASE) {
+    params.set("token", getLogoDevToken(token));
+  } else if (token) {
+    params.set("token", token);
+  }
   params.set("size", String(clampSize(size)));
   params.set("format", format);
   if (theme === "light" || theme === "dark") {
@@ -150,7 +172,7 @@ export const logoDevUrl = (
     params.set("fallback", "404");
   }
 
-  return `${LOGO_DEV_IMG_BASE}/${buildPath(kind, value)}?${params.toString()}`;
+  return `${base}/${buildPath(kind, value)}?${params.toString()}`;
 };
 
 /**
@@ -174,7 +196,7 @@ export const logoDevSrcSet = (
  */
 export const withLogoParams = (
   logoUrl: string,
-  options: Omit<LogoUrlOptions, "token"> = {}
+  options: Omit<LogoUrlOptions, "token" | "baseUrl"> = {}
 ): string => {
   let url: URL;
   try {

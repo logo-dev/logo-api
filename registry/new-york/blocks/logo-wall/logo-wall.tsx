@@ -12,6 +12,12 @@ interface LogoWallProps extends ComponentProps<"div"> {
    * disable this on a paid plan.
    */
   attribution?: boolean;
+  /**
+   * Base URL or path that serves logos. Default `https://img.logo.dev`. May
+   * be absolute (`https://cdn.example.com/logos`) or a relative path
+   * (`/logos`). Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL.
+   */
+  baseUrl?: string;
   /** Domains to display, optionally with a display name and link. */
   brands: LogoWallBrand[];
   /** Grid columns from the `sm` breakpoint up (2 below it). Default 4. */
@@ -48,6 +54,7 @@ function LogoWall({
   theme,
   attribution = true,
   token,
+  baseUrl,
   className,
   ...props
 }: LogoWallProps) {
@@ -62,6 +69,7 @@ function LogoWall({
         {brands.map(normalizeBrand).map(({ domain, name, href }) => {
           const logo = (
             <Logo
+              baseUrl={baseUrl}
               className={cn(
                 grayscale &&
                   "opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0 motion-reduce:transition-none"
