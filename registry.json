@@ -7,7 +7,7 @@
       "name": "logo-lib",
       "type": "registry:lib",
       "title": "Logo.dev URL Builder",
-      "description": "Typed URL builder, retina srcset helper, and token resolution for the Logo.dev Logo Image API. Supports domain, name, ticker, crypto, and ISIN lookups.",
+      "description": "Typed URL builder, retina srcset helper, and token resolution for the Logo.dev CDN. Supports domain, name, ticker, crypto, and ISIN lookups.",
       "author": "Logo.dev <team@logo.dev>",
       "categories": ["logos", "branding"],
       "files": [
@@ -19,7 +19,7 @@
       "envVars": {
         "NEXT_PUBLIC_LOGO_DEV_TOKEN": ""
       },
-      "docs": "Get a free publishable (pk_) key at https://www.logo.dev/dashboard and set NEXT_PUBLIC_LOGO_DEV_TOKEN in .env.local."
+      "docs": "Get a free publishable (pk_) key at https://www.logo.dev/dashboard and set NEXT_PUBLIC_LOGO_DEV_TOKEN in .env.local. Never use a secret (sk_) key here: the browser can read it. To serve logos from your own host or path, set NEXT_PUBLIC_LOGO_DEV_BASE_URL (default https://img.logo.dev) or pass `baseUrl`."
     },
     {
       "name": "logo",
@@ -38,7 +38,7 @@
       "envVars": {
         "NEXT_PUBLIC_LOGO_DEV_TOKEN": ""
       },
-      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN (free key: https://www.logo.dev/dashboard). Free plans require attribution in production: https://www.logo.dev/docs/platform/attribution"
+      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN to your publishable (pk_) key (free: https://www.logo.dev/dashboard). Commercial projects on the free plan must show attribution: https://www.logo.dev/docs/platform/attribution"
     },
     {
       "name": "logo-avatar",
@@ -57,7 +57,7 @@
       "envVars": {
         "NEXT_PUBLIC_LOGO_DEV_TOKEN": ""
       },
-      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN (free key: https://www.logo.dev/dashboard). Free plans require attribution in production: https://www.logo.dev/docs/platform/attribution"
+      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN to your publishable (pk_) key (free: https://www.logo.dev/dashboard). Commercial projects on the free plan must show attribution: https://www.logo.dev/docs/platform/attribution"
     },
     {
       "name": "attribution",
@@ -73,7 +73,7 @@
         }
       ],
       "registryDependencies": ["utils"],
-      "docs": "Free plans must show this link in production wherever Logo.dev logos appear. Paid plans can remove it. Rules: https://www.logo.dev/docs/platform/attribution"
+      "docs": "Commercial projects on the free plan must show this link in production. Personal projects and paid plans don't need it. Rules: https://www.logo.dev/docs/platform/attribution"
     },
     {
       "name": "logo-wall",
@@ -95,13 +95,13 @@
       "envVars": {
         "NEXT_PUBLIC_LOGO_DEV_TOKEN": ""
       },
-      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN (free key: https://www.logo.dev/dashboard). The wall shows the attribution link that free plans require; on a paid plan, pass attribution={false}."
+      "docs": "Set NEXT_PUBLIC_LOGO_DEV_TOKEN to your publishable (pk_) key (free: https://www.logo.dev/dashboard). The wall shows the attribution link that commercial projects on the free plan need. On a paid plan or a personal project, you can pass attribution={false}."
     },
     {
       "name": "brand-search",
       "type": "registry:block",
       "title": "Brand Search",
-      "description": "Company autocomplete backed by the Logo.dev Search API: a debounced combobox with logos per result, plus a Next.js route that keeps your secret key on the server.",
+      "description": "Company autocomplete backed by Logo.dev Search: a debounced combobox with logos per result, plus a Next.js route that keeps your secret key on the server.",
       "author": "Logo.dev <team@logo.dev>",
       "categories": ["logos", "search", "forms"],
       "files": [
@@ -128,7 +128,7 @@
       "envVars": {
         "LOGO_DEV_SECRET_KEY": ""
       },
-      "docs": "Set LOGO_DEV_SECRET_KEY (sk_) in .env.local — server-only, never expose it to the browser. Get keys at https://www.logo.dev/dashboard. Not on Next.js? Re-create the proxy from app/api/logo-dev/search/route.ts in your backend and pass `endpoint` to useBrandSearch."
+      "docs": "Set LOGO_DEV_SECRET_KEY (sk_) in .env.local — server-only, never expose it to the browser. Get keys at https://www.logo.dev/dashboard. Not on Next.js? Re-create the proxy from app/api/logo-dev/search/route.ts in your backend and pass its URL as `endpoint` to BrandSearch or useBrandSearch. The route has no auth or rate limit: add both before you deploy it. Guide: https://www.logo.dev/docs/integrations/shadcn"
     }
   ]
 }

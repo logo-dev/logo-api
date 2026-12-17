@@ -17,6 +17,12 @@ type LogoAvatarProps = LogoSourceProps &
     greyscale?: boolean;
     /** Publishable (pk_) key. Defaults to NEXT_PUBLIC_LOGO_DEV_TOKEN. */
     token?: string;
+    /**
+     * Base URL or path that serves logos. Default `https://img.logo.dev`. May
+     * be absolute (`https://cdn.example.com/logos`) or a relative path
+     * (`/logos`). Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL.
+     */
+    baseUrl?: string;
   };
 
 /**
@@ -37,6 +43,7 @@ function LogoAvatar({
   theme,
   greyscale,
   token,
+  baseUrl,
   className,
   style,
   ...avatarProps
@@ -48,22 +55,22 @@ function LogoAvatar({
     name,
     ticker,
   } as LogoSourceProps;
+  // Spread so this file still compiles next to an older logo.tsx that has no
+  // `baseUrl` prop.
+  const logoProps = { baseUrl, greyscale, label, size, theme, token };
 
   return (
     <Avatar
-      className={cn("rounded-md", className)}
+      // Base UI's Avatar draws its border on ::after with its own radius.
+      className={cn("rounded-md after:rounded-[inherit]", className)}
       style={{ height: size, width: size, ...style }}
       {...avatarProps}
     >
       <Logo
         {...sourceProps}
+        {...logoProps}
         className="size-full rounded-[inherit] object-contain"
         fallback="initials"
-        greyscale={greyscale}
-        label={label}
-        size={size}
-        theme={theme}
-        token={token}
       />
     </Avatar>
   );

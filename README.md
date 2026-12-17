@@ -39,12 +39,12 @@
 
 | Product | What it does | Call |
 | --- | --- | --- |
-| **[Logo API](https://www.logo.dev/docs/logo-images/introduction)** | Logo images by domain, name, ticker, crypto, or ISIN | `GET img.logo.dev/{domain}` |
-| **[Search API](https://www.logo.dev/docs/brand-search/introduction)** | Find a company's domain from its name, with typeahead | `GET api.logo.dev/v2/search?q=` |
-| **[Brand API](https://www.logo.dev/docs/brand/introduction)** | Logo, brandmark, colors, description, and socials as JSON | `GET api.logo.dev/brand/{domain}` |
-| **[Transaction API](https://www.logo.dev/docs/transaction/introduction)** | Turn a card transaction string into a merchant and its brand. Private beta. | `POST api.logo.dev/transaction` |
+| **[Logo.dev CDN](https://www.logo.dev/docs/logo-images/introduction)** | Logo images by domain, name, ticker, crypto, or ISIN | `GET img.logo.dev/{domain}` |
+| **[Search](https://www.logo.dev/docs/brand-search/introduction)** | Find a company's domain from its name, with typeahead | `GET api.logo.dev/v2/search?q=` |
+| **[Brand](https://www.logo.dev/docs/brand/introduction)** | Logo, brandmark, colors, description, and socials as JSON | `GET api.logo.dev/v2/brands?domain=` |
+| **[Transaction](https://www.logo.dev/docs/transaction/introduction)** | Turn a merchant name or card descriptor into a merchant | `GET api.logo.dev/v2/merchant?merchant=` |
 
-The Logo API takes your publishable key (`pk_`) and is safe in a browser. The REST APIs take your secret key (`sk_`) and belong on a server. Both keys are on your [dashboard](https://www.logo.dev/dashboard/api-keys).
+The Logo.dev CDN takes your publishable key (`pk_`), which is safe in a browser. Search, Brand, and Transaction are the Logo.dev API. It takes your secret key (`sk_`), so call it from a server. Both keys are on your [dashboard](https://www.logo.dev/dashboard/api-keys).
 
 ---
 
@@ -110,7 +110,7 @@ Every lookup takes the same parameters:
 | Parameter | Values | Default |
 | --- | --- | --- |
 | `size` | 1 to 800 pixels | `128` |
-| `format` | `jpg`, `png`, `webp`, or `svg` (Enterprise) | `jpg` |
+| `format` | `jpg`, `png`, or `webp` | `jpg` |
 | `theme` | `auto`, `light`, or `dark` | `auto` |
 | `retina` | `true` renders at 2× the size | `false` |
 | `greyscale` | `true` returns a black-and-white logo | `false` |
@@ -119,7 +119,7 @@ Every lookup takes the same parameters:
 ### Get a full brand profile
 
 ```bash
-curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/brand/sweetgreen.com"
+curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/v2/brands?domain=apple.com"
 ```
 
 <details>
@@ -129,23 +129,23 @@ curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/
 
 ```json
 {
-  "name": "sweetgreen",
-  "domain": "sweetgreen.com",
-  "description": "Simple, seasonal, healthy salads and grain bowls made in-house from scratch.",
-  "socials": {
-    "instagram": "https://www.instagram.com/sweetgreen/",
-    "twitter": "https://x.com/sweetgreen"
+  "data": {
+    "object": "brand",
+    "id": "brand_4x0wr3g0000g00400000000004",
+    "domain": "apple.com",
+    "status": "ready",
+    "name": "Apple",
+    "description": "Apple is a multinational technology company that designs and manufactures consumer electronics, software, and online services.",
+    "socials": { "linkedin": "https://www.linkedin.com/company/apple", "twitter": "https://x.com/apple" },
+    "colors": [{ "r": 0, "g": 0, "b": 0, "hex": "#000000" }],
+    "logo": { "url": "https://img.logo.dev/assets/SEALED_TOKEN" },
+    "brandmark": { "url": "https://img.logo.dev/assets/SEALED_TOKEN" }
   },
-  "logo": "https://img.logo.dev/sweetgreen.com?token=LOGO_DEV_PUBLISHABLE_KEY",
-  "brandmark": "https://img.logo.dev/brand/sweetgreen.com/…?token=LOGO_DEV_PUBLISHABLE_KEY",
-  "colors": [
-    { "hex": "#e4ff55", "r": 228, "g": 255, "b": 85 },
-    { "hex": "#0a4b2b", "r": 10, "g": 75, "b": 43 }
-  ]
+  "metadata": { "request_id": "request_…" }
 }
 ```
 
-Abridged. All fields are in the [Brand API docs](https://www.logo.dev/docs/brand/introduction).
+Abridged. All fields are in the [Brand docs](https://www.logo.dev/docs/brand/introduction).
 
 </details>
 
@@ -186,8 +186,8 @@ npx shadcn@latest add https://www.logo.dev/r/logo.json
 | --- | --- |
 | `logo` | A logo that never breaks. Five lookup types, retina `srcSet`, dark-mode variants, and monogram or initials fallbacks. |
 | `logo-avatar` | A logo in a shadcn Avatar, with an initials fallback. For CRM rows and transaction feeds. |
-| `brand-search` | Company autocomplete on the Search API, with a Next.js route that keeps your secret key on the server. |
-| `logo-wall` | A customer logo grid from a list of domains, grey until hover. |
+| `brand-search` | Company autocomplete on Logo.dev Search, with a Next.js route that keeps your secret key on the server. |
+| `logo-wall` | A customer logo grid from a list of domains, gray until hover. |
 | `attribution` | The link free plans show in production. |
 | `logo-lib` | The typed URL builder under all of the above. |
 

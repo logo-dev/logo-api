@@ -59,8 +59,8 @@ type LogoProps = LogoSourceProps &
   Omit<ComponentProps<"img">, "src" | "srcSet" | "children"> & {
     /** Logical pixel size; sets width and height so the layout never shifts. */
     size?: number;
-    /** Image format. `svg` requires an Enterprise plan. */
-    format?: "webp" | "png" | "jpg" | "svg";
+    /** Image format. Default `webp`. */
+    format?: "webp" | "png" | "jpg";
     /**
      * `auto` (default) renders light and dark variants toggled by the `dark:`
      * Tailwind variant, so the right logo shows in both color schemes with
@@ -80,6 +80,12 @@ type LogoProps = LogoSourceProps &
     label?: string;
     /** Publishable (pk_) key. Defaults to NEXT_PUBLIC_LOGO_DEV_TOKEN. */
     token?: string;
+    /**
+     * Base URL or path that serves logos. Default `https://img.logo.dev`. May
+     * be absolute (`https://cdn.example.com/logos`) or a relative path
+     * (`/logos`). Defaults to NEXT_PUBLIC_LOGO_DEV_BASE_URL.
+     */
+    baseUrl?: string;
   };
 
 const MIN_TILE_FONT_PX = 10;
@@ -168,6 +174,7 @@ function Logo(props: LogoProps) {
     fallback = "monogram",
     label,
     token,
+    baseUrl,
     alt,
     className,
     width,
@@ -198,6 +205,7 @@ function Logo(props: LogoProps) {
     kind,
     value,
     token ?? "",
+    baseUrl ?? "",
     urlFallback ?? "",
     format ?? "",
     theme,
@@ -230,7 +238,10 @@ function Logo(props: LogoProps) {
     return <>{fallback}</>;
   }
 
-  const sharedOptions: LogoUrlOptions = {
+  // Untyped so this file still compiles next to an older logo-dev.ts that has
+  // no `baseUrl` option.
+  const sharedOptions = {
+    baseUrl,
     fallback: urlFallback,
     format,
     greyscale,
