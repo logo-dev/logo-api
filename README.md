@@ -41,8 +41,8 @@
 | --- | --- | --- |
 | **[Logo API](https://www.logo.dev/docs/logo-images/introduction)** | Logo images by domain, name, ticker, crypto, or ISIN | `GET img.logo.dev/{domain}` |
 | **[Search API](https://www.logo.dev/docs/brand-search/introduction)** | Find a company's domain from its name, with typeahead | `GET api.logo.dev/v2/search?q=` |
-| **[Brand API](https://www.logo.dev/docs/brand/introduction)** | Logo, brandmark, colors, description, and socials as JSON | `GET api.logo.dev/brand/{domain}` |
-| **[Transaction API](https://www.logo.dev/docs/transaction/introduction)** | Turn a card transaction string into a merchant and its brand. | `GET api.logo.dev/v2/merchant` |
+| **[Brand API](https://www.logo.dev/docs/brand/introduction)** | Logo, brandmark, colors, description, and socials as JSON | `GET api.logo.dev/v2/brands?domain=` |
+| **[Transaction Enrichment API](https://www.logo.dev/docs/transaction/introduction)** | Merchant name, domain, logo, and category from a card descriptor | `GET api.logo.dev/v2/merchant?merchant=` |
 
 The Logo API takes your publishable key (`pk_`) and is safe in a browser. The REST APIs take your secret key (`sk_`) and belong on a server. Both keys are on your [dashboard](https://www.logo.dev/dashboard/api-keys).
 
@@ -110,8 +110,8 @@ Every lookup takes the same parameters:
 | Parameter | Values | Default |
 | --- | --- | --- |
 | `size` | 1 to 800 pixels | `128` |
-| `format` | `jpg`, `png`, `webp`, or `svg` (Enterprise) | `jpg` |
-| `theme` | `auto`, `light`, or `dark` | `auto` |
+| `format` | `jpg`, `png`, or `webp` | `jpg` |
+| `theme` | `light` or `dark` | `light` |
 | `retina` | `true` renders at 2× the size | `false` |
 | `greyscale` | `true` returns a black-and-white logo | `false` |
 | `fallback` | `monogram`, or `404` to handle a missing logo yourself | `monogram` |
@@ -119,7 +119,7 @@ Every lookup takes the same parameters:
 ### Get a full brand profile
 
 ```bash
-curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/brand/sweetgreen.com"
+curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/v2/brands?domain=apple.com"
 ```
 
 <details>
@@ -129,19 +129,19 @@ curl --header "Authorization: Bearer LOGO_DEV_SECRET_KEY" "https://api.logo.dev/
 
 ```json
 {
-  "name": "sweetgreen",
-  "domain": "sweetgreen.com",
-  "description": "Simple, seasonal, healthy salads and grain bowls made in-house from scratch.",
-  "socials": {
-    "instagram": "https://www.instagram.com/sweetgreen/",
-    "twitter": "https://x.com/sweetgreen"
+  "data": {
+    "object": "brand",
+    "id": "brand_4x0wr3g0000g00400000000004",
+    "domain": "apple.com",
+    "status": "ready",
+    "name": "Apple",
+    "description": "Apple is a multinational technology company that designs and manufactures consumer electronics, software, and online services.",
+    "socials": { "linkedin": "https://www.linkedin.com/company/apple", "twitter": "https://x.com/apple" },
+    "colors": [{ "r": 0, "g": 0, "b": 0, "hex": "#000000", "oklch": { "l": 0, "c": 0, "h": 0 } }],
+    "logo": { "url": "https://img.logo.dev/assets/…", "etag": "…", "blurhash": "…" },
+    "brandmark": { "url": "https://img.logo.dev/assets/…", "etag": "…", "blurhash": "…" }
   },
-  "logo": "https://img.logo.dev/sweetgreen.com?token=LOGO_DEV_PUBLISHABLE_KEY",
-  "brandmark": "https://img.logo.dev/brand/sweetgreen.com/…?token=LOGO_DEV_PUBLISHABLE_KEY",
-  "colors": [
-    { "hex": "#e4ff55", "r": 228, "g": 255, "b": 85 },
-    { "hex": "#0a4b2b", "r": 10, "g": 75, "b": 43 }
-  ]
+  "metadata": { "request_id": "request_…" }
 }
 ```
 
@@ -289,7 +289,7 @@ See every tool in the [tools reference](https://www.logo.dev/docs/mcp/tools).
 
 | Build with | Spreadsheets and slides |
 | --- | --- |
-| [Next.js](https://www.logo.dev/docs/integrations/nextjs) · [shadcn/ui](https://www.logo.dev/docs/integrations/shadcn) · [v0](https://www.logo.dev/docs/integrations/v0) · [Lovable](https://www.logo.dev/docs/integrations/lovable) · [Bolt](https://www.logo.dev/docs/integrations/bolt) | [Google Sheets](https://www.logo.dev/docs/integrations/google-sheets) · [Excel](https://www.logo.dev/docs/integrations/excel) · [PowerPoint](https://www.logo.dev/docs/integrations/powerpoint) |
+| [Next.js](https://www.logo.dev/docs/integrations/nextjs) · [shadcn/ui](https://www.logo.dev/docs/integrations/shadcn) · [v0](https://www.logo.dev/docs/integrations/ai-app-builders) · [Lovable](https://www.logo.dev/docs/integrations/ai-app-builders) · [Bolt](https://www.logo.dev/docs/integrations/ai-app-builders) | [Google Sheets](https://www.logo.dev/docs/integrations/google-sheets) · [Excel](https://www.logo.dev/docs/integrations/excel) · [PowerPoint](https://www.logo.dev/docs/integrations/powerpoint) |
 
 ---
 
@@ -349,7 +349,7 @@ You get a generated monogram. Pass `fallback=404` to get a `404` and show your o
 Yes. Every logo is an image URL, so it renders in Markdown. Add the attribution link on the free plan if the use is commercial.
 
 **How do I report a wrong logo?**
-[Open an issue](https://github.com/logo-dev/logo-api/issues) or [request an update](https://www.logo.dev/docs/support/request-updates). Most corrections ship within 24 hours.
+[Open an issue](https://github.com/logo-dev/logo-api/issues) or [request an update](https://www.logo.dev/update). Most corrections ship within 24 hours.
 
 ## Resources
 
@@ -357,7 +357,7 @@ Yes. Every logo is an image URL, so it renders in Markdown. Add the attribution 
 - [Get an API key](https://www.logo.dev/signup): free, no credit card
 - [Pricing](https://www.logo.dev/pricing): free and paid plans
 - [Dashboard](https://www.logo.dev/dashboard): keys and usage
-- [Status](https://www.logo.dev/docs/support/status): uptime and incidents
+- [Status](https://status.logo.dev): uptime and incidents
 
 ## Contributing
 
