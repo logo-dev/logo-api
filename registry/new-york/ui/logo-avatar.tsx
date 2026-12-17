@@ -55,23 +55,22 @@ function LogoAvatar({
     name,
     ticker,
   } as LogoSourceProps;
+  // Spread so this file still compiles next to an older logo.tsx that has no
+  // `baseUrl` prop.
+  const logoProps = { baseUrl, greyscale, label, size, theme, token };
 
   return (
     <Avatar
-      className={cn("rounded-md", className)}
+      // Base UI's Avatar draws its border on ::after with its own radius.
+      className={cn("rounded-md after:rounded-[inherit]", className)}
       style={{ height: size, width: size, ...style }}
       {...avatarProps}
     >
       <Logo
         {...sourceProps}
-        baseUrl={baseUrl}
+        {...logoProps}
         className="size-full rounded-[inherit] object-contain"
         fallback="initials"
-        greyscale={greyscale}
-        label={label}
-        size={size}
-        theme={theme}
-        token={token}
       />
     </Avatar>
   );

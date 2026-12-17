@@ -14,7 +14,7 @@
       "type": "registry:ui"
     }
   ],
-  "docs": "Free plans must show this link in production wherever Logo.dev logos appear. Paid plans can remove it. Rules: https://www.logo.dev/docs/platform/attribution",
+  "docs": "Commercial projects on the free plan must show this link in production. Personal projects and paid plans don't need it. Rules: https://www.logo.dev/docs/platform/attribution",
   "categories": [
     "logos",
     "branding"

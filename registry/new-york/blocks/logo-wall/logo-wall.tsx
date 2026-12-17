@@ -58,6 +58,9 @@ function LogoWall({
   className,
   ...props
 }: LogoWallProps) {
+  // Spread so this file still compiles next to an older logo.tsx that has no
+  // `baseUrl` prop.
+  const logoProps = { baseUrl, size, theme, token };
   return (
     <div className={cn("w-full", className)} {...props}>
       <ul
@@ -69,16 +72,13 @@ function LogoWall({
         {brands.map(normalizeBrand).map(({ domain, name, href }) => {
           const logo = (
             <Logo
-              baseUrl={baseUrl}
+              {...logoProps}
               className={cn(
                 grayscale &&
                   "opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0 motion-reduce:transition-none"
               )}
               domain={domain}
               label={name}
-              size={size}
-              theme={theme}
-              token={token}
             />
           );
           return (

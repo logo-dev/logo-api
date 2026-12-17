@@ -81,18 +81,17 @@ const errorMessage = (error: Error): string =>
   (error instanceof BrandSearchError && ERROR_MESSAGES[error.status]) ||
   DEFAULT_ERROR_MESSAGE;
 
-const resultLogoUrl = (brand: BrandSearchResult, baseUrl?: string) =>
-  baseUrl
-    ? logoDevUrl(brand.domain, {
-        baseUrl,
-        format: "webp",
-        size: RESULT_LOGO_PX * 2,
-      })
-    : // logo_url already carries a token; just request a crisp, small render.
-      withLogoParams(brand.logo_url, {
-        format: "webp",
-        size: RESULT_LOGO_PX * 2,
-      });
+const resultLogoUrl = (brand: BrandSearchResult, baseUrl?: string) => {
+  const image = { format: "webp", size: RESULT_LOGO_PX * 2 } as const;
+  if (baseUrl) {
+    // A variable, so this file still compiles next to an older logo-dev.ts
+    // that has no `baseUrl` option.
+    const options = { ...image, baseUrl };
+    return logoDevUrl(brand.domain, options);
+  }
+  // logo_url already carries a token; just request a crisp, small render.
+  return withLogoParams(brand.logo_url, image);
+};
 
 const BrandSearchResultItem = ({
   baseUrl,

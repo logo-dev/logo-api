@@ -59,8 +59,8 @@ type LogoProps = LogoSourceProps &
   Omit<ComponentProps<"img">, "src" | "srcSet" | "children"> & {
     /** Logical pixel size; sets width and height so the layout never shifts. */
     size?: number;
-    /** Image format. `svg` requires an Enterprise plan. */
-    format?: "webp" | "png" | "jpg" | "svg";
+    /** Image format. Default `webp`. */
+    format?: "webp" | "png" | "jpg";
     /**
      * `auto` (default) renders light and dark variants toggled by the `dark:`
      * Tailwind variant, so the right logo shows in both color schemes with
@@ -238,7 +238,9 @@ function Logo(props: LogoProps) {
     return <>{fallback}</>;
   }
 
-  const sharedOptions: LogoUrlOptions = {
+  // Untyped so this file still compiles next to an older logo-dev.ts that has
+  // no `baseUrl` option.
+  const sharedOptions = {
     baseUrl,
     fallback: urlFallback,
     format,

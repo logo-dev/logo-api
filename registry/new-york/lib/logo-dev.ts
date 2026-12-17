@@ -38,7 +38,10 @@ export interface LogoUrlOptions {
    * `onError` handler can render a local fallback instead.
    */
   fallback?: "monogram" | "404";
-  /** Image format. `svg` requires an Enterprise plan — never used by default. */
+  /**
+   * Image format. img.logo.dev does not serve `svg`; the type keeps it only so
+   * older copies of logo.tsx still compile.
+   */
   format?: "webp" | "png" | "jpg" | "svg";
   /** Return a black-and-white version of the logo. */
   greyscale?: boolean;
